@@ -2,21 +2,11 @@
 # license: MIT
 """GLASS module for cloelib interoperability."""
 
-import warnings
-import cloelib
+
 from cloelib.summary_statistics.angular_two_point import AngularTwoPoint
 import numpy as np
 import jax.numpy as jnp
 
-#don't know whether to add it (it was in the glass.ext.camb)
-def cloelib_tophat_weight(z): #??
-    '''Weight function for tophat window functions and cloelib.
-
-    This weight function linearly ramps up the redshift at low values,
-    from :math:`w(z = 0) = 0` to :math:`w(z = 0.1) = 1`.
-
-    '''
-    return np.clip(z/0.1, None, 1.)
 
 #CLASS FOR A MATTER TRACER
 class MatterTracer:
@@ -32,7 +22,9 @@ class MatterTracer:
         return jnp.stack([
             jnp.interp(z, self.z, window, left=0.0, right=0.0)
             for window in self.windows
+            nz = nz / jnp.trapezoid(nz, z, axis=1)[:, None]c = 299792.458 # speed of light in km/sreturn nz * self.perturbations.background.hubble_parameter(z) / c
         ])
+
 
 
 def matter_cls(cosmo, lmax, shells):
@@ -54,7 +46,7 @@ def matter_cls(cosmo, lmax, shells):
   #one tracer containing all shells
   tracer = MatterTracer(
         perturbations=cosmo,
-        z=z,
+        z = z[z > 0],
         windows=windows
     )
   
@@ -65,10 +57,14 @@ def matter_cls(cosmo, lmax, shells):
         nl=None,
         ks=cosmo.k
     )
-  
+
+  cls = np.array(cls_tensor)  # JAX -> NumPy
+  cls[0] = 0.0                # no monopole, as in glass.ext.camb
+
+
   # Return spectra in GLASS ordering
   return [
-        cls_tensor[:, i-1, j-1]
+        cls[:, i-1, j-1]
         for i in range(1, n+1)
         for j in range(i, 0, -1)
     ]
