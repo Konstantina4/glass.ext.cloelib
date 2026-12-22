@@ -17,13 +17,16 @@ class MatterTracer:
 
         self.n_z_bins = len(windows)
         self.prefact_toggle = 0
-
+        
     def get_window(self, z):
-        return jnp.stack([
+        nz = jnp.stack([
             jnp.interp(z, self.z, window, left=0.0, right=0.0)
             for window in self.windows
-            nz = nz / jnp.trapezoid(nz, z, axis=1)[:, None]c = 299792.458 # speed of light in km/sreturn nz * self.perturbations.background.hubble_parameter(z) / c
         ])
+        nz = nz / jnp.trapezoid(nz, z, axis=1)[:, None]
+        c = 299792.458  # speed of light in km/s
+        return nz * self.perturbations.background.hubble_parameter(z) / c
+
 
 
 
