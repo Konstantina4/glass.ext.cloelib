@@ -29,7 +29,6 @@ class MatterTracer:
 
 
 
-
 def matter_cls(cosmo, lmax, shells):
   #Compute the angular matter power spectra of GLASS shells with cloelib.
   
@@ -39,7 +38,7 @@ def matter_cls(cosmo, lmax, shells):
   
   # Common redshift grid from all shells
   z = np.unique(np.concatenate([np.asarray(shell.za) for shell in shells]))
-  
+  z=z[z > 0]
   # Interpolate each shell window onto the common grid
   windows = [
         np.interp(z, shell.za, shell.wa, left=0.0, right=0.0)
@@ -49,7 +48,7 @@ def matter_cls(cosmo, lmax, shells):
   #one tracer containing all shells
   tracer = MatterTracer(
         perturbations=cosmo,
-        z = z[z > 0],
+        z=z,
         windows=windows
     )
   
